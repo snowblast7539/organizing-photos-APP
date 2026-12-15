@@ -17,6 +17,8 @@ android {
         val buildNumber = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
         versionCode = buildNumber
         versionName = "0.1.$buildNumber-prototype"
+        // 갤럭시 휴대폰용 CPU만 포함해 APK 용량을 줄인다
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
         buildConfigField("String", "UPDATE_REPO", "\"snowblast7539/organizing-photos-APP\"")
     }
 
@@ -39,7 +41,10 @@ android {
             signingConfig = signingConfigs.getByName("shared")
         }
         release {
-            isMinifyEnabled = false
+            // 쓰지 않는 코드·리소스를 빼서 APK 용량을 줄인다
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.getByName("shared")
         }
     }
